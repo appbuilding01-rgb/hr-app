@@ -236,7 +236,7 @@ table.dt tbody tr:hover td{background:#f8faff;}
   <div class="login-left">
     <div class="ll-brand">
       <div class="ll-logo">🏢</div>
-      <div class="ll-name">YK PeopleHub</div>
+      <div class="ll-name">YK People</div>
       <div class="ll-tag">Enterprise HR Platform</div>
     </div>
     <div class="ll-hero">
