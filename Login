@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YK PeopleHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ── CONFIG BANNER ── */
+#config-banner{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#dc2626;color:#fff;padding:10px 20px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;text-align:center;}
+#config-banner a{color:#fde68a;margin-left:8px;text-decoration:underline;cursor:pointer;}
+
+:root{
+  --primary:#1a56db;--primary-light:#e8f0fe;--primary-mid:#2563eb;
+  --bg:#f1f5fb;--white:#fff;
+  --sidebar-bg:#0f1c3f;--sidebar-text:#8fa3c8;
+  --text:#0f1c3f;--mid:#4b5563;--light:#9ca3af;
+  --border:#e2e8f4;--border-mid:#cbd5e1;
+  --green:#059669;--green-bg:#ecfdf5;
+  --yellow:#d97706;--yellow-bg:#fffbeb;
+  --red:#dc2626;--red-bg:#fef2f2;
+  --blue-bg:#eff6ff;--purple:#7c3aed;--purple-bg:#f3e8ff;
+  --shadow-sm:0 1px 3px rgba(15,28,63,.08);
+  --shadow:0 4px 16px rgba(15,28,63,.10);
+  --shadow-lg:0 20px 48px rgba(15,28,63,.18);
+  --r:10px;--rl:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;font-size:14px;}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;}
+
+/* ── LOGIN ── */
+#screen-login{background:linear-gradient(135deg,#0f1c3f 0%,#1a3270 50%,#0f1c3f 100%);align-items:stretch;}
+.login-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px;position:relative;overflow:hidden;}
+.login-left::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,rgba(26,86,219,.25) 0%,transparent 65%),radial-gradient(circle at 80% 20%,rgba(124,58,237,.15) 0%,transparent 50%);}
+.ll-brand{position:relative;margin-bottom:48px;}
+.ll-logo{width:46px;height:46px;background:var(--primary);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px;box-shadow:0 8px 24px rgba(26,86,219,.4);}
+.ll-name{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.5px;}
+.ll-tag{font-size:13px;color:rgba(255,255,255,.45);margin-top:3px;}
+.ll-hero{position:relative;}
+.ll-hero h1{font-size:36px;font-weight:800;color:#fff;line-height:1.2;letter-spacing:-.6px;margin-bottom:14px;}
+.ll-hero h1 span{color:#60a5fa;}
+.ll-hero p{font-size:14px;color:rgba(255,255,255,.5);line-height:1.7;max-width:380px;margin-bottom:32px;}
+.ll-pills{display:flex;gap:9px;flex-wrap:wrap;}
+.pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:7px 13px;font-size:12px;color:rgba(255,255,255,.65);font-weight:500;}
+.pill-dot{width:6px;height:6px;border-radius:50%;}
+.login-right{width:420px;flex-shrink:0;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:44px;box-shadow:-20px 0 60px rgba(0,0,0,.2);}
+.login-right h2{font-size:21px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.login-right>p{font-size:13px;color:var(--light);margin-bottom:24px;}
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;}
+.rtab{padding:11px;border-radius:10px;border:2px solid var(--border);cursor:pointer;text-align:center;transition:all .15s;background:#fff;}
+.rtab.active{border-color:var(--primary);background:var(--primary-light);}
+.rtab-icon{font-size:18px;margin-bottom:3px;}
+.rtab-label{font-size:12px;font-weight:700;color:var(--mid);}
+.rtab.active .rtab-label{color:var(--primary);}
+.rtab-desc{font-size:10px;color:var(--light);margin-top:1px;}
+.demo-box{background:var(--bg);border-radius:8px;padding:11px;margin-bottom:16px;font-size:11px;}
+.demo-box strong{display:block;margin-bottom:5px;color:var(--mid);font-size:10px;text-transform:uppercase;letter-spacing:1px;}
+.demo-row{display:flex;justify-content:space-between;padding:2px 0;color:var(--mid);}
+.demo-val{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--primary);cursor:pointer;font-weight:600;}
+.demo-val:hover{text-decoration:underline;}
+.fg{margin-bottom:12px;}
+.flbl{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mid);margin-bottom:5px;}
+.fi{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s;}
+.fi:focus{border-color:var(--primary);background:#fff;}
+.btn-login{width:100%;padding:11px;border-radius:8px;background:var(--primary);color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:all .15s;margin-bottom:8px;}
+.btn-login:hover{background:var(--primary-mid);transform:translateY(-1px);box-shadow:0 4px 16px rgba(26,86,219,.3);}
+.btn-login:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.login-err{background:var(--red-bg);border:1px solid rgba(220,38,38,.2);color:var(--red);border-radius:7px;padding:9px 12px;font-size:12px;font-weight:500;margin-bottom:12px;display:none;}
+
+/* ── PORTAL SHELL ── */
+.portal{flex-direction:row;width:100%;}
+.sidebar{width:228px;flex-shrink:0;background:var(--sidebar-bg);display:flex;flex-direction:column;position:fixed;height:100vh;z-index:50;overflow-y:auto;}
+.sidebar::-webkit-scrollbar{width:0;}
+.sb-logo{padding:18px 18px 14px;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(255,255,255,.07);}
+.sb-logo-icon{width:30px;height:30px;background:var(--primary);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.sb-logo-name{font-weight:800;font-size:14px;color:#fff;}
+.sb-logo-sub{font-size:9px;color:var(--sidebar-text);letter-spacing:1.5px;text-transform:uppercase;}
+.sb-user{margin:10px 9px;background:rgba(255,255,255,.05);border-radius:9px;padding:10px;display:flex;align-items:center;gap:8px;}
+.sb-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#fff;flex-shrink:0;}
+.sb-uname{font-size:12px;font-weight:600;color:#fff;line-height:1.2;}
+.sb-urole{font-size:10px;color:var(--sidebar-text);margin-top:1px;}
+.nav-sec{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.nav-sec-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:rgba(143,163,200,.4);padding:6px 16px 2px;}
+.nav-it{display:flex;align-items:center;gap:8px;padding:8px 16px;cursor:pointer;color:var(--sidebar-text);font-size:12px;font-weight:500;transition:all .15s;border-left:3px solid transparent;}
+.nav-it:hover{background:rgba(255,255,255,.06);color:#fff;}
+.nav-it.active{background:rgba(26,86,219,.2);color:#fff;border-left-color:var(--primary);}
+.nav-it .ni{font-size:14px;width:16px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center;}
+.sb-logout{padding:12px 16px;margin-top:auto;border-top:1px solid rgba(255,255,255,.07);}
+.logout-btn{display:flex;align-items:center;gap:7px;color:rgba(143,163,200,.55);font-size:12px;font-weight:500;cursor:pointer;transition:color .15s;padding:5px 0;}
+.logout-btn:hover{color:var(--red);}
+.portal-main{margin-left:228px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 26px;height:56px;position:sticky;top:0;z-index:40;gap:12px;}
+.topbar-bc{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--light);flex:1;}
+.topbar-bc strong{color:var(--text);font-weight:600;}
+.topbar-bc .sep{color:var(--border-mid);}
+.tb-search{display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;gap:6px;width:200px;transition:border-color .15s;}
+.tb-search:focus-within{border-color:var(--primary);background:#fff;}
+.tb-search input{background:none;border:none;outline:none;font-size:13px;font-family:inherit;color:var(--text);width:100%;}
+.tb-search input::placeholder{color:var(--light);}
+.tb-actions{display:flex;align-items:center;gap:7px;}
+.ib{width:32px;height:32px;border-radius:7px;border:1px solid var(--border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s;position:relative;}
+.ib:hover{background:var(--bg);}
+.ndot{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--red);border:1.5px solid #fff;}
+.tb-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;color:#fff;cursor:pointer;border:2px solid var(--border);}
+.content{padding:22px 26px;}
+.view{display:none;animation:fadeUp .2s ease;}
+.view.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── COMPONENTS ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;}
+.ph-text h1{font-size:19px;font-weight:800;letter-spacing:-.3px;margin-bottom:2px;}
+.ph-text p{font-size:12px;color:var(--light);}
+.krow{display:grid;gap:12px;margin-bottom:18px;}
+.k4{grid-template-columns:repeat(4,1fr);}
+.k3{grid-template-columns:repeat(3,1fr);}
+.k2{grid-template-columns:repeat(2,1fr);}
+.kcard{background:#fff;border:1px solid var(--border);border-radius:var(--rl);padding:16px;box-shadow:var(--shadow-sm);transition:box-shadow .2s;}
+.kcard:hover{box-shadow:var(--shadow);}
+.kcard-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.kicon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.ktrend{font-size:10px;font-weight:600;padding:2px 6px;border-radius:20px;}
+.ktrend.up{color:var(--green);background:var(--green-bg);}
+.ktrend.down{color:var(--red);background:var(--red-bg);}
+.ktrend.neu{color:var(--light);background:var(--bg);}
+.kval{font-size:26px;font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:3px;}
+.klbl{font-size:11px;color:var(--light);font-weight:500;}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--rl);box-shadow:var(--shadow-sm);overflow:hidden;}
+.card-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;border-bottom:1px solid var(--border);}
+.card-title{font-size:13px;font-weight:700;}
+.card-sub{font-size:11px;color:var(--light);margin-top:1px;}
+.card-body{padding:16px;}
+table.dt{width:100%;border-collapse:collapse;}
+table.dt th{text-align:left;padding:9px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--light);background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap;}
+table.dt td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+table.dt tbody tr:last-child td{border-bottom:none;}
+table.dt tbody tr:hover td{background:#f8faff;}
+.tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;}
+.t-blue{background:var(--primary-light);color:var(--primary);}
+.t-green{background:var(--green-bg);color:var(--green);}
+.t-yellow{background:var(--yellow-bg);color:var(--yellow);}
+.t-red{background:var(--red-bg);color:var(--red);}
+.t-gray{background:var(--bg);color:var(--mid);}
+.t-purple{background:var(--purple-bg);color:var(--purple);}
+.dot-t{width:4px;height:4px;border-radius:50%;background:currentColor;}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s;white-space:nowrap;}
+.btn-p{background:var(--primary);color:#fff;}
+.btn-p:hover{background:var(--primary-mid);transform:translateY(-1px);}
+.btn-p:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-o{background:#fff;color:var(--primary);border:1.5px solid var(--primary);}
+.btn-o:hover{background:var(--primary-light);}
+.btn-g{background:var(--bg);color:var(--mid);border:1px solid var(--border);}
+.btn-g:hover{background:var(--border);}
+.btn-s{background:var(--green);color:#fff;}
+.btn-s:hover{background:#047857;}
+.btn-d{background:var(--red-bg);color:var(--red);border:1px solid rgba(220,38,38,.2);}
+.btn-d:hover{background:#fee2e2;}
+.btn-sm{padding:4px 9px;font-size:11px;border-radius:5px;}
+.fc{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s;appearance:none;}
+.fc:focus{border-color:var(--primary);background:#fff;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.lf-card{background:#fff;border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;box-shadow:var(--shadow-sm);}
+.lf-hd{background:var(--primary);padding:14px 17px;color:#fff;}
+.lf-hd h3{font-size:13px;font-weight:700;}
+.lf-hd p{font-size:11px;opacity:.6;margin-top:1px;}
+.lb-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.lbc{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:12px;box-shadow:var(--shadow-sm);}
+.lbc-type{font-size:10px;color:var(--light);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.lbc-nums{display:flex;align-items:baseline;gap:3px;margin-bottom:4px;}
+.lbc-n{font-size:20px;font-weight:800;color:var(--text);line-height:1;}
+.lbc-t{font-size:11px;color:var(--light);}
+.lbc-track{height:4px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.lbc-fill{height:100%;border-radius:4px;}
+.ltabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:14px;}
+.ltab{padding:8px 14px;cursor:pointer;font-size:12px;font-weight:600;color:var(--light);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;}
+.ltab.active{color:var(--primary);border-bottom-color:var(--primary);}
+.leave-layout{display:grid;grid-template-columns:1fr 290px;gap:15px;}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;color:#fff;}
+.payslip-card{background:linear-gradient(135deg,#0f1c3f,#1a3270);border-radius:var(--rl);padding:20px;color:#fff;margin-bottom:14px;}
+.ps-month{font-size:10px;opacity:.45;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
+.ps-amount{font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:3px;}
+.ps-sub{font-size:11px;opacity:.5;}
+.ps-chips{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;}
+.ps-chip{background:rgba(255,255,255,.1);border-radius:20px;padding:3px 9px;font-size:10px;font-weight:500;}
+.profile-hero{background:linear-gradient(135deg,#0f1c3f,#1a3270);border-radius:var(--rl);padding:24px;color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:18px;}
+.profile-av{width:60px;height:60px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;flex-shrink:0;}
+.profile-name{font-size:18px;font-weight:800;margin-bottom:2px;}
+.profile-role{font-size:12px;opacity:.55;margin-bottom:8px;}
+.profile-chips{display:flex;gap:7px;flex-wrap:wrap;}
+.profile-chip{background:rgba(255,255,255,.1);border-radius:20px;padding:3px 10px;font-size:11px;}
+.empty{text-align:center;padding:40px 20px;color:var(--light);}
+.empty-icon{font-size:30px;margin-bottom:8px;}
+.empty-title{font-size:14px;font-weight:600;color:var(--mid);margin-bottom:3px;}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-overlay{position:fixed;inset:0;background:rgba(15,28,63,.5);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(3px);}
+.loading-card{background:#fff;border-radius:12px;padding:24px 32px;display:flex;flex-direction:column;align-items:center;gap:12px;}
+.loading-card p{font-size:14px;font-weight:600;color:var(--mid);}
+.big-spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:500;z-index:200;display:flex;align-items:center;gap:7px;transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);box-shadow:var(--shadow-lg);max-width:300px;}
+.toast.show{transform:translateY(0);opacity:1;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--border-mid);border-radius:4px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+</style>
+</head>
+<body>
+
+<!-- ⚠️ Config banner (shows if Supabase not configured) -->
+<div id="config-banner">
+  ⚠️ Supabase not configured — update SUPABASE_URL and SUPABASE_ANON_KEY in the script below to connect your database.
+  <a onclick="document.getElementById('config-banner').style.display='none'">Dismiss</a>
+</div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loading" style="display:none">
+  <div class="loading-card">
+    <div class="big-spinner"></div>
+    <p id="loading-msg">Loading...</p>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><span id="toast-icon">✅</span><span id="toast-msg"></span></div>
+
+<!-- ══════════════════════════════
+     LOGIN
+══════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-left">
+    <div class="ll-brand">
+      <div class="ll-logo">🏢</div>
+      <div class="ll-name">YK PeopleHub</div>
+      <div class="ll-tag">Enterprise HR Platform</div>
+    </div>
+    <div class="ll-hero">
+      <h1>Your complete <span>HR platform</span> in one place.</h1>
+      <p>Leave management, attendance, payroll and appraisals — all connected to a live database.</p>
+      <div class="ll-pills">
+        <div class="pill"><div class="pill-dot" style="background:#4ade80"></div>Leave Management</div>
+        <div class="pill"><div class="pill-dot" style="background:#60a5fa"></div>Attendance</div>
+        <div class="pill"><div class="pill-dot" style="background:#f9a8d4"></div>Payroll</div>
+        <div class="pill"><div class="pill-dot" style="background:#fbbf24"></div>Appraisals</div>
+      </div>
+    </div>
+  </div>
+  <div class="login-right">
+    <h2>Welcome back 👋</h2>
+    <p>Sign in to your YK PeopleHub account</p>
+    <div class="role-tabs">
+      <div class="rtab active" id="tab-hr" onclick="selectRole('hr')">
+        <div class="rtab-icon">🛡️</div>
+        <div class="rtab-label">HR / Admin</div>
+        <div class="rtab-desc">Manage workforce</div>
+      </div>
+      <div class="rtab" id="tab-emp" onclick="selectRole('employee')">
+        <div class="rtab-icon">👤</div>
+        <div class="rtab-label">Employee</div>
+        <div class="rtab-desc">Self-service portal</div>
+      </div>
+    </div>
+    <div class="demo-box">
+      <strong>Demo credentials</strong>
+      <div class="demo-row"><span>Email</span><span class="demo-val" id="demo-email" onclick="fillDemo()">Someone@yourcompany.com</span></div>
+      <div class="demo-row"><span>Password</span><span class="demo-val" onclick="fillDemo()">hr@1234</span></div>
+      <div style="margin-top:6px;font-size:10px;color:var(--light)">⚠️ Add these users in Supabase Auth first</div>
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <div class="fg">
+      <label class="flbl">Email address</label>
+      <input class="fi" type="email" id="login-email" placeholder="you@company.com">
+    </div>
+    <div class="fg">
+      <label class="flbl">Password</label>
+      <input class="fi" type="password" id="login-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" id="btn-login" onclick="doLogin()">Sign In →</button>
+    <p style="text-align:center;font-size:11px;color:var(--light)">Secured by Supabase Auth + RLS</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ADMIN PORTAL
+══════════════════════════════ -->
+<div id="screen-admin" class="screen portal">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">🏢</div>
+      <div><div class="sb-logo-name">YK PeopleHub</div><div class="sb-logo-sub">Admin Portal</div></div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-av" id="adm-av" style="background:linear-gradient(135deg,#3b82f6,#1a56db)">HR</div>
+      <div><div class="sb-uname" id="adm-name">HR Manager</div><div class="sb-urole">Administrator</div></div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">Main</div>
+      <div class="nav-it active" onclick="adminNav('dashboard',this)"><span class="ni">📊</span>Dashboard</div>
+      <div class="nav-it" onclick="adminNav('directory',this)"><span class="ni">👥</span>Employees</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">Workforce</div>
+      <div class="nav-it" onclick="adminNav('leave',this)"><span class="ni">🗓️</span>Leave Management<span class="nav-badge" id="adm-pending-badge">0</span></div>
+      <div class="nav-it" onclick="adminNav('attendance',this)"><span class="ni">⏰</span>Attendance</div>
+      <div class="nav-it" onclick="adminNav('payroll',this)"><span class="ni">💰</span>Payroll</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">Reports</div>
+      <div class="nav-it" onclick="adminNav('reports',this)"><span class="ni">📈</span>Reports</div>
+    </div>
+    <div class="sb-logout"><div class="logout-btn" onclick="doLogout()">🚪 Sign Out</div></div>
+  </aside>
+  <div class="portal-main">
+    <header class="topbar">
+      <div class="topbar-bc">HRConnect <span class="sep">/</span><strong id="adm-bc">Dashboard</strong></div>
+      <div class="tb-search"><span style="color:var(--light);font-size:13px">🔍</span><input id="adm-search" placeholder="Search employees…" oninput="adminSearchFn(this.value)"></div>
+      <div class="tb-actions">
+        <div class="ib">🔔<div class="ndot"></div></div>
+        <div class="tb-av" id="adm-tb-av" style="background:linear-gradient(135deg,#3b82f6,#1a56db)">HR</div>
+      </div>
+    </header>
+    <div class="content">
+
+      <!-- Dashboard -->
+      <div class="view active" id="av-dashboard">
+        <div class="ph">
+          <div class="ph-text"><h1 id="adm-greeting">Good morning 👋</h1><p id="adm-date"></p></div>
+          <button class="btn btn-p" onclick="adminNav('leave',document.querySelector('.nav-it[onclick*=leave]'))">＋ Leave Request</button>
+        </div>
+        <div class="krow k4">
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:#e8f0fe">👥</div><span class="ktrend up" id="k-total-trend">Loading</span></div><div class="kval" id="k-total">—</div><div class="klbl">Total Employees</div></div>
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--green-bg)">✅</div><span class="ktrend up" id="k-present-trend">Today</span></div><div class="kval" id="k-present">—</div><div class="klbl">Present Today</div></div>
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--yellow-bg)">📋</div><span class="ktrend down">Pending</span></div><div class="kval" id="k-pending">—</div><div class="klbl">Leave Approvals</div></div>
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--blue-bg)">🏖️</div><span class="ktrend neu">This month</span></div><div class="kval" id="k-onleave">—</div><div class="klbl">On Leave</div></div>
+        </div>
+        <div class="two-col" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-hd"><div><div class="card-title">Pending Approvals</div><div class="card-sub" id="dash-pending-sub">Loading…</div></div><button class="btn btn-o btn-sm" onclick="adminNav('leave',document.querySelector('.nav-it[onclick*=leave]'))">View All</button></div>
+            <table class="dt"><thead><tr><th>Employee</th><th>Type</th><th>Days</th><th>Action</th></tr></thead><tbody id="dash-pending-body"></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Department Headcount</div></div>
+            <div class="card-body" id="dept-bars"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Recent Leave Activity</div></div>
+          <table class="dt"><thead><tr><th>Employee</th><th>Type</th><th>Duration</th><th>Status</th></tr></thead><tbody id="recent-activity"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Directory -->
+      <div class="view" id="av-directory">
+        <div class="ph">
+          <div class="ph-text"><h1>Employee Directory</h1><p id="dir-subtitle">Loading employees…</p></div>
+          <button class="btn btn-p" onclick="showAddEmpModal()">＋ Add Employee</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap" id="dept-filter-row">
+          <button class="btn btn-p btn-sm" onclick="deptFilter('All',this)">All</button>
+        </div>
+        <div class="card">
+          <table class="dt"><thead><tr><th>Employee</th><th>Department</th><th>Role</th><th>Location</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="dir-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Leave -->
+      <div class="view" id="av-leave">
+        <div class="ph"><div class="ph-text"><h1>Leave Management</h1><p>Review and action all employee leave requests</p></div></div>
+        <div class="lb-grid" id="adm-leave-kpis"></div>
+        <div class="ltabs" id="adm-ltabs">
+          <div class="ltab active" onclick="adminLeaveTab('all',this)">All</div>
+          <div class="ltab" onclick="adminLeaveTab('pending',this)">Pending <span id="adm-p-count" style="background:var(--yellow-bg);color:var(--yellow);font-size:9px;padding:1px 5px;border-radius:10px;margin-left:3px">0</span></div>
+          <div class="ltab" onclick="adminLeaveTab('approved',this)">Approved</div>
+          <div class="ltab" onclick="adminLeaveTab('rejected',this)">Rejected</div>
+        </div>
+        <div class="card">
+          <table class="dt"><thead><tr><th>Employee</th><th>Type</th><th>Duration</th><th>Days</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="adm-leave-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Attendance -->
+      <div class="view" id="av-attendance">
+        <div class="ph"><div class="ph-text"><h1>Attendance</h1><p>Today's team attendance overview</p></div><button class="btn btn-g" onclick="showToast('📊 Export coming soon','info')">⬇ Export</button></div>
+        <div class="krow k4">
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--green-bg)">✅</div></div><div class="kval" id="att-present">—</div><div class="klbl">Present</div></div>
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--red-bg)">❌</div></div><div class="kval" id="att-absent">—</div><div class="klbl">Absent</div></div>
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--yellow-bg)">🏖️</div></div><div class="kval" id="att-leave">—</div><div class="klbl">On Leave</div></div>
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--blue-bg)">📊</div></div><div class="kval" id="att-rate">—</div><div class="klbl">Rate</div></div>
+        </div>
+        <div class="card">
+          <table class="dt"><thead><tr><th>Employee</th><th>Dept</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Status</th></tr></thead>
+          <tbody id="att-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Payroll -->
+      <div class="view" id="av-payroll">
+        <div class="ph"><div class="ph-text"><h1>Payroll</h1><p id="payroll-period">Loading…</p></div><button class="btn btn-p" onclick="showToast('▶ Payroll run started','success')">▶ Run Payroll</button></div>
+        <div class="krow k3" id="payroll-kpis"></div>
+        <div class="card">
+          <table class="dt"><thead><tr><th>Employee</th><th>Dept</th><th>Gross</th><th>Deductions</th><th>Net Pay</th><th>Status</th></tr></thead>
+          <tbody id="payroll-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Reports -->
+      <div class="view" id="av-reports">
+        <div class="ph"><div class="ph-text"><h1>Reports</h1><p>Analytics and workforce insights</p></div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:13px">
+          ${['📋 Headcount','🗓️ Leave Summary','💰 Payroll','⏰ Attendance','⭐ Appraisal','📈 Attrition'].map(r=>`
+          <div class="card" style="cursor:pointer" onclick="showToast('📊 Generating report…','info')">
+            <div class="card-body" style="text-align:center;padding:22px 14px">
+              <div style="font-size:24px;margin-bottom:7px">${r.slice(0,2)}</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:3px">${r.slice(2).trim()}</div>
+              <span class="tag t-blue" style="margin-top:5px;display:inline-flex">Generate ↗</span>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     EMPLOYEE PORTAL
+══════════════════════════════ -->
+<div id="screen-employee" class="screen portal">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">🏢</div>
+      <div><div class="sb-logo-name">YK PeopleHub</div><div class="sb-logo-sub">My Portal</div></div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-av" id="emp-av" style="background:linear-gradient(135deg,#059669,#047857)">ME</div>
+      <div><div class="sb-uname" id="emp-sb-name">Employee</div><div class="sb-urole" id="emp-sb-role">—</div></div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">My Workspace</div>
+      <div class="nav-it active" onclick="empNav('home',this)"><span class="ni">🏠</span>My Dashboard</div>
+      <div class="nav-it" onclick="empNav('profile',this)"><span class="ni">👤</span>My Profile</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">Time & Leave</div>
+      <div class="nav-it" onclick="empNav('leave',this)"><span class="ni">🗓️</span>Apply Leave<span class="nav-badge" id="emp-pending-badge" style="display:none">0</span></div>
+      <div class="nav-it" onclick="empNav('attendance',this)"><span class="ni">⏰</span>My Attendance</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">Finance</div>
+      <div class="nav-it" onclick="empNav('payslip',this)"><span class="ni">💵</span>My Payslips</div>
+    </div>
+    <div class="sb-logout"><div class="logout-btn" onclick="doLogout()">🚪 Sign Out</div></div>
+  </aside>
+  <div class="portal-main">
+    <header class="topbar">
+      <div class="topbar-bc">My Portal <span class="sep">/</span><strong id="emp-bc">My Dashboard</strong></div>
+      <div class="tb-actions" style="margin-left:auto">
+        <div class="ib">🔔</div>
+        <div class="tb-av" id="emp-tb-av" style="background:linear-gradient(135deg,#059669,#047857)">ME</div>
+      </div>
+    </header>
+    <div class="content">
+
+      <!-- Home -->
+      <div class="view active" id="ev-home">
+        <div class="ph">
+          <div class="ph-text"><h1 id="emp-greeting">Good morning 👋</h1><p id="emp-date"></p></div>
+          <button class="btn btn-p" onclick="empNav('leave',document.querySelector('#screen-employee .nav-it[onclick*=leave]'))">＋ Apply Leave</button>
+        </div>
+        <div class="krow k4">
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--primary-light)">🗓️</div></div><div class="kval" id="emp-k-leave">—</div><div class="klbl">Leave Days Left</div></div>
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--green-bg)">✅</div><span class="ktrend up">This month</span></div><div class="kval" id="emp-k-present">—</div><div class="klbl">Days Present</div></div>
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--yellow-bg)">⏳</div></div><div class="kval" id="emp-k-pending">—</div><div class="klbl">Pending Requests</div></div>
+          <div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:var(--purple-bg)">💵</div></div><div class="kval" id="emp-k-net">—</div><div class="klbl">Last Net Pay</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-hd"><div class="card-title">My Recent Leaves</div><button class="btn btn-o btn-sm" onclick="empNav('leave',document.querySelector('#screen-employee .nav-it[onclick*=leave]'))">Apply New</button></div>
+            <table class="dt"><thead><tr><th>Type</th><th>Duration</th><th>Days</th><th>Status</th></tr></thead><tbody id="emp-home-leaves"></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Quick Actions</div></div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+                <div onclick="empNav('leave',document.querySelector('#screen-employee .nav-it[onclick*=leave]'))" class="qa-tile" style="background:var(--primary-light);border-radius:9px;padding:14px;text-align:center;cursor:pointer;border:1px solid var(--border);transition:transform .15s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"><div style="font-size:20px;margin-bottom:5px">🗓️</div><div style="font-size:11px;font-weight:700;color:var(--primary)">Apply Leave</div></div>
+                <div onclick="empNav('payslip',document.querySelector('#screen-employee .nav-it[onclick*=payslip]'))" style="background:var(--green-bg);border-radius:9px;padding:14px;text-align:center;cursor:pointer;border:1px solid var(--border);transition:transform .15s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"><div style="font-size:20px;margin-bottom:5px">💵</div><div style="font-size:11px;font-weight:700;color:var(--green)">Payslip</div></div>
+                <div onclick="empNav('attendance',document.querySelector('#screen-employee .nav-it[onclick*=attendance]'))" style="background:var(--yellow-bg);border-radius:9px;padding:14px;text-align:center;cursor:pointer;border:1px solid var(--border);transition:transform .15s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"><div style="font-size:20px;margin-bottom:5px">⏰</div><div style="font-size:11px;font-weight:700;color:var(--yellow)">Attendance</div></div>
+                <div onclick="empNav('profile',document.querySelector('#screen-employee .nav-it[onclick*=profile]'))" style="background:var(--purple-bg);border-radius:9px;padding:14px;text-align:center;cursor:pointer;border:1px solid var(--border);transition:transform .15s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"><div style="font-size:20px;margin-bottom:5px">👤</div><div style="font-size:11px;font-weight:700;color:var(--purple)">My Profile</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div class="view" id="ev-profile">
+        <div class="profile-hero">
+          <div class="profile-av" id="pp-av" style="background:linear-gradient(135deg,#059669,#047857)">ME</div>
+          <div><div class="profile-name" id="pp-name">—</div><div class="profile-role" id="pp-role">—</div>
+          <div class="profile-chips"><span class="profile-chip" id="pp-loc">—</span><span class="profile-chip" id="pp-joined">—</span><span class="profile-chip" id="pp-id">—</span></div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Contact Details</div></div>
+            <div class="card-body" id="pp-details"></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Leave Balance</div></div>
+            <div class="card-body"><div class="lb-grid" style="grid-template-columns:1fr" id="pp-balance"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leave -->
+      <div class="view" id="ev-leave">
+        <div class="ph"><div class="ph-text"><h1>My Leave</h1><p>Apply and track your leave requests</p></div></div>
+        <div class="lb-grid" id="emp-balance"></div>
+        <div class="leave-layout">
+          <div>
+            <div class="ltabs" id="emp-ltabs">
+              <div class="ltab active" onclick="empLeaveTab('all',this)">All</div>
+              <div class="ltab" onclick="empLeaveTab('pending',this)">Pending</div>
+              <div class="ltab" onclick="empLeaveTab('approved',this)">Approved</div>
+              <div class="ltab" onclick="empLeaveTab('rejected',this)">Rejected</div>
+            </div>
+            <div class="card">
+              <table class="dt"><thead><tr><th>Type</th><th>Duration</th><th>Days</th><th>Reason</th><th>Status</th><th>Note from HR</th></tr></thead>
+              <tbody id="emp-leave-tbody"></tbody></table>
+            </div>
+          </div>
+          <div class="lf-card">
+            <div class="lf-hd"><h3>Apply for Leave</h3><p>Submit a new request</p></div>
+            <div style="padding:14px">
+              <div class="fg"><label class="flbl">Leave Type</label>
+                <select class="fc" id="emp-type"><option>Annual Leave</option><option>Sick Leave</option><option>Casual Leave</option><option>Comp Off</option><option>Maternity Leave</option><option>Paternity Leave</option></select>
+              </div>
+              <div class="fg2">
+                <div class="fg"><label class="flbl">From</label><input type="date" class="fc" id="emp-from"></div>
+                <div class="fg"><label class="flbl">To</label><input type="date" class="fc" id="emp-to"></div>
+              </div>
+              <div class="fg"><label class="flbl">Reason</label><textarea class="fc" id="emp-reason" rows="3" placeholder="Brief reason…" style="resize:vertical"></textarea></div>
+              <button class="btn btn-p" id="apply-btn" style="width:100%;justify-content:center" onclick="submitLeave()">Submit Request</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance -->
+      <div class="view" id="ev-attendance">
+        <div class="ph"><div class="ph-text"><h1>My Attendance</h1><p id="emp-att-period">This month</p></div></div>
+        <div class="krow k4" id="emp-att-kpis"></div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Attendance Log</div></div>
+          <table class="dt"><thead><tr><th>Date</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Status</th></tr></thead>
+          <tbody id="emp-att-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Payslip -->
+      <div class="view" id="ev-payslip">
+        <div class="ph"><div class="ph-text"><h1>My Payslips</h1><p>Salary and deduction breakdown</p></div></div>
+        <div id="payslip-latest"></div>
+        <div class="two-col" id="payslip-breakdown"></div>
+        <div class="card" style="margin-top:14px">
+          <div class="card-hd"><div class="card-title">Payslip History</div></div>
+          <table class="dt"><thead><tr><th>Month</th><th>Gross</th><th>Net Pay</th><th>Status</th><th></th></tr></thead>
+          <tbody id="payslip-history"></tbody></table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// ⚙️  CONFIGURATION — UPDATE THESE
+// ══════════════════════════════════════
+const SUPABASE_URL      = 'https://zbyhwmyqaxqcmsszyuqf.supabase.co'
+const SUPABASE_ANON_KEY = 'sb_publishable_3Qz9vQZSoVcUIbYGYz0QrQ_oIQufNL5'
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+const { createClient } = supabase
+let db, currentUser, currentEmployee
+
+function initSupabase() {
+  if (SUPABASE_URL.includes('YOUR_PROJECT') || SUPABASE_ANON_KEY.includes('YOUR_ANON_KEY')) {
+    document.getElementById('config-banner').style.display = 'block'
+    return false
+  }
+  db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  return true
+}
+
+// ══════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════
+let toastT
+function showToast(msg, type='success') {
+  const icons = { success:'✅', warn:'⚠️', danger:'❌', info:'ℹ️' }
+  document.getElementById('toast-icon').textContent = icons[type] || '✅'
+  document.getElementById('toast-msg').textContent = msg
+  const t = document.getElementById('toast')
+  t.classList.add('show')
+  clearTimeout(toastT)
+  toastT = setTimeout(() => t.classList.remove('show'), 3500)
+}
+
+function showLoading(msg='Loading...') {
+  document.getElementById('loading-msg').textContent = msg
+  document.getElementById('loading').style.display = 'flex'
+}
+
+function hideLoading() {
+  document.getElementById('loading').style.display = 'none'
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'))
+  document.getElementById('screen-' + name).classList.add('active')
+}
+
+function ini(name) {
+  return (name || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2)
+}
+
+function fmtDate(d) {
+  if (!d) return '—'
+  return new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' })
+}
+
+function fmtMoney(n) {
+  if (!n) return '₹0'
+  return '₹' + Number(n).toLocaleString('en-IN')
+}
+
+function greetingTime() {
+  const h = new Date().getHours()
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
+}
+
+function todayStr() {
+  return new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' })
+}
+
+function daysBetween(from, to) {
+  return Math.max(1, Math.round((new Date(to) - new Date(from)) / 86400000) + 1)
+}
+
+const DEPT_COLORS = {
+  Engineering:{ c:'#1a56db', bg:'#e8f0fe' },
+  Design:     { c:'#7c3aed', bg:'#f3e8ff' },
+  Marketing:  { c:'#d97706', bg:'#fffbeb' },
+  Sales:      { c:'#059669', bg:'#ecfdf5' },
+  HR:         { c:'#0ea5e9', bg:'#f0f9ff' },
+  Finance:    { c:'#dc2626', bg:'#fef2f2' },
+  default:    { c:'#475569', bg:'#f1f5f9' },
+}
+function deptColor(dept) { return DEPT_COLORS[dept] || DEPT_COLORS.default }
+
+const TYPE_TAG = {
+  'Annual Leave':'t-blue','Sick Leave':'t-red','Casual Leave':'t-green',
+  'Comp Off':'t-yellow','Maternity Leave':'t-purple','Paternity Leave':'t-gray'
+}
+function statusTag(s) {
+  const map = { approved:'t-green', pending:'t-yellow', rejected:'t-red' }
+  return `<span class="tag ${map[s]||'t-gray'}"><span class="dot-t"></span>${s.charAt(0).toUpperCase()+s.slice(1)}</span>`
+}
+
+// ══════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════
+let selectedRole = 'hr'
+
+function selectRole(role) {
+  selectedRole = role
+  document.getElementById('tab-hr').classList.toggle('active', role==='hr')
+  document.getElementById('tab-emp').classList.toggle('active', role==='employee')
+  const demos = {
+    hr:       { email:'arjun@yourcompany.com',   pass:'hr@1234'  },
+    employee: { email:'priya@yourcompany.com',   pass:'emp@1234' }
+  }
+  document.getElementById('demo-email').textContent = demos[role].email
+}
+
+function fillDemo() {
+  const demos = {
+    hr:       { email:'arjun@yourcompany.com',   pass:'hr@1234'  },
+    employee: { email:'priya@yourcompany.com',   pass:'emp@1234' }
+  }
+  document.getElementById('login-email').value = demos[selectedRole].email
+  document.getElementById('login-pass').value  = demos[selectedRole].pass
+}
+
+async function doLogin() {
+  if (!initSupabase()) {
+    showToast('⚠️ Configure Supabase URL and key first', 'warn')
+    return
+  }
+  const email = document.getElementById('login-email').value.trim()
+  const pass  = document.getElementById('login-pass').value
+  const errEl = document.getElementById('login-err')
+  const btn   = document.getElementById('btn-login')
+
+  if (!email || !pass) {
+    errEl.textContent = 'Please enter email and password'
+    errEl.style.display = 'block'
+    return
+  }
+
+  btn.disabled = true
+  btn.innerHTML = '<span class="spinner"></span> Signing in…'
+  errEl.style.display = 'none'
+
+  const { data, error } = await db.auth.signInWithPassword({ email, password: pass })
+
+  if (error) {
+    errEl.textContent = error.message || 'Invalid email or password'
+    errEl.style.display = 'block'
+    btn.disabled = false
+    btn.innerHTML = 'Sign In →'
+    return
+  }
+
+  currentUser = data.user
+  const role = currentUser.user_metadata?.role
+
+  showLoading('Loading your workspace…')
+
+  // Fetch employee profile
+  const { data: emp } = await db
+    .from('employees')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .single()
+
+  currentEmployee = emp
+
+  if (role === 'hr') {
+    initAdminPortal()
+  } else {
+    initEmployeePortal()
+  }
+
+  hideLoading()
+  btn.disabled = false
+  btn.innerHTML = 'Sign In →'
+}
+
+async function doLogout() {
+  if (db) await db.auth.signOut()
+  currentUser = null
+  currentEmployee = null
+  document.getElementById('login-email').value = ''
+  document.getElementById('login-pass').value  = ''
+  showScreen('login')
+  showToast('Signed out successfully', 'info')
+}
+
+// ══════════════════════════════════════
+// ADMIN PORTAL
+// ══════════════════════════════════════
+async function initAdminPortal() {
+  showScreen('admin')
+  const name = currentEmployee?.name || currentUser.email
+  document.getElementById('adm-name').textContent   = name
+  document.getElementById('adm-av').textContent     = ini(name)
+  document.getElementById('adm-tb-av').textContent  = ini(name)
+  document.getElementById('adm-greeting').textContent = `${greetingTime()}, ${name.split(' ')[0]} 👋`
+  document.getElementById('adm-date').textContent   = todayStr()
+
+  await Promise.all([
+    loadDashboard(),
+    loadDirectory(),
+    loadAdminLeave(),
+    loadAttendance(),
+    loadPayroll(),
+  ])
+}
+
+function adminNav(view, el) {
+  document.querySelectorAll('#screen-admin .view').forEach(v => v.classList.remove('active'))
+  document.querySelectorAll('#screen-admin .nav-it').forEach(n => n.classList.remove('active'))
+  document.getElementById('av-' + view).classList.add('active')
+  if (el) el.classList.add('active')
+  const lbls = { dashboard:'Dashboard', directory:'Employees', leave:'Leave Management', attendance:'Attendance', payroll:'Payroll', reports:'Reports' }
+  document.getElementById('adm-bc').textContent = lbls[view] || view
+}
+
+let adminSearchQuery = '', adminDeptFilter = 'All', allEmployees = [], adminLeaveFilter = 'all', allLeaves = []
+
+function adminSearchFn(v) {
+  adminSearchQuery = v.toLowerCase()
+  renderDirectory()
+  renderAdminLeave()
+}
+
+// ── Dashboard ──
+async function loadDashboard() {
+  const [{ data: emps }, { data: leaves }, { data: att }] = await Promise.all([
+    db.from('employees').select('*'),
+    db.from('leave_requests').select('*, employees(name,department)').order('created_at', { ascending:false }),
+    db.from('attendance').select('*').eq('date', new Date().toISOString().split('T')[0])
+  ])
+
+  allEmployees = emps || []
+  allLeaves    = leaves || []
+
+  const pending  = allLeaves.filter(l => l.status === 'pending')
+  const onLeave  = allLeaves.filter(l => l.status === 'approved' && new Date(l.from_date) <= new Date() && new Date(l.to_date) >= new Date())
+  const presentT = (att || []).filter(a => a.status === 'present').length
+
+  document.getElementById('k-total').textContent       = allEmployees.length
+  document.getElementById('k-present').textContent     = presentT || allEmployees.length
+  document.getElementById('k-pending').textContent     = pending.length
+  document.getElementById('k-onleave').textContent     = onLeave.length
+  document.getElementById('k-total-trend').textContent = `${allEmployees.length} total`
+  document.getElementById('adm-pending-badge').textContent = pending.length
+  document.getElementById('adm-p-count').textContent   = pending.length
+
+  renderDashPending(pending)
+  renderDeptBars(allEmployees)
+  renderRecentActivity(allLeaves.slice(0,5))
+}
+
+function renderDashPending(pending) {
+  const sub  = document.getElementById('dash-pending-sub')
+  const body = document.getElementById('dash-pending-body')
+  sub.textContent = `${pending.length} request${pending.length !== 1 ? 's' : ''} awaiting action`
+  body.innerHTML  = pending.slice(0,4).map(r => `
+    <tr>
+      <td><div style="font-weight:600">${r.employees?.name || '—'}</div><div style="font-size:11px;color:var(--light)">${r.employees?.department || ''}</div></td>
+      <td><span class="tag ${TYPE_TAG[r.type]||'t-blue'}">${r.type}</span></td>
+      <td style="font-weight:700;color:var(--primary)">${r.days}d</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="btn btn-s btn-sm" onclick="approveLeave('${r.id}',true)">✓</button>
+        <button class="btn btn-d btn-sm" onclick="approveLeave('${r.id}',false)">✕</button>
+      </div></td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--light);padding:20px">🎉 No pending requests!</td></tr>'
+}
+
+function renderDeptBars(emps) {
+  const counts = {}
+  emps.forEach(e => { counts[e.department] = (counts[e.department] || 0) + 1 })
+  const max = Math.max(...Object.values(counts), 1)
+  document.getElementById('dept-bars').innerHTML = Object.entries(counts).map(([d,c]) => {
+    const dc = deptColor(d)
+    return `<div style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+        <span style="font-size:12px;font-weight:600;color:var(--mid)">${d}</span>
+        <span style="font-size:11px;font-family:'JetBrains Mono';font-weight:700;color:${dc.c}">${c}</span>
+      </div>
+      <div style="height:5px;background:var(--bg);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${(c/max)*100}%;background:${dc.c};border-radius:4px"></div>
+      </div>
+    </div>`
+  }).join('')
+}
+
+function renderRecentActivity(leaves) {
+  document.getElementById('recent-activity').innerHTML = leaves.map(l => `
+    <tr>
+      <td><div style="font-weight:600">${l.employees?.name || '—'}</div></td>
+      <td><span class="tag ${TYPE_TAG[l.type]||'t-blue'}">${l.type}</span></td>
+      <td style="font-size:12px">${fmtDate(l.from_date)} – ${fmtDate(l.to_date)}</td>
+      <td>${statusTag(l.status)}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--light);padding:20px">No recent activity</td></tr>'
+}
+
+// ── Directory ──
+async function loadDirectory() {
+  const { data } = await db.from('employees').select('*').order('name')
+  allEmployees = data || []
+  const depts = [...new Set(allEmployees.map(e => e.department).filter(Boolean))]
+  const row = document.getElementById('dept-filter-row')
+  row.innerHTML = `<button class="btn btn-p btn-sm" onclick="deptFilter('All',this)">All</button>` +
+    depts.map(d => `<button class="btn btn-g btn-sm" onclick="deptFilter('${d}',this)">${d}</button>`).join('')
+  document.getElementById('dir-subtitle').textContent = `${allEmployees.length} employees`
+  renderDirectory()
+}
+
+function deptFilter(dept, el) {
+  adminDeptFilter = dept
+  document.querySelectorAll('#dept-filter-row .btn').forEach(b => b.className = b.className.replace('btn-p','btn-g'))
+  el.className = el.className.replace('btn-g','btn-p')
+  renderDirectory()
+}
+
+function renderDirectory() {
+  const filtered = allEmployees.filter(e => {
+    const md = adminDeptFilter === 'All' || e.department === adminDeptFilter
+    const mq = !adminSearchQuery || [e.name,e.role,e.department,e.email,e.location].join(' ').toLowerCase().includes(adminSearchQuery)
+    return md && mq
+  })
+  const tbody = document.getElementById('dir-tbody')
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">No employees found</div></div></td></tr>`
+    return
+  }
+  tbody.innerHTML = filtered.map(e => {
+    const dc = deptColor(e.department)
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:9px">
+        <div class="av" style="width:32px;height:32px;font-size:11px;background:${dc.c}">${ini(e.name)}</div>
+        <div><div style="font-weight:600">${e.name}</div><div style="font-size:11px;color:var(--light);font-family:'JetBrains Mono'">${e.emp_id||'—'}</div></div>
+      </div></td>
+      <td><span class="tag" style="background:${dc.bg};color:${dc.c}">${e.department||'—'}</span></td>
+      <td style="color:var(--mid)">${e.role||'—'}</td>
+      <td>📍 ${e.location||'—'}</td>
+      <td><span class="tag ${e.status==='active'?'t-green':'t-yellow'}"><span class="dot-t"></span>${e.status||'active'}</span></td>
+      <td><button class="btn btn-g btn-sm" onclick="showToast('Employee profile coming soon','info')">View</button></td>
+    </tr>`
+  }).join('')
+}
+
+// ── Leave ──
+async function loadAdminLeave() {
+  const { data } = await db
+    .from('leave_requests')
+    .select('*, employees(name,department)')
+    .order('created_at', { ascending:false })
+  allLeaves = data || []
+
+  const pending  = allLeaves.filter(l => l.status === 'pending')
+  const approved = allLeaves.filter(l => l.status === 'approved')
+  document.getElementById('adm-leave-kpis').innerHTML = [
+    { label:'Pending',  val: pending.length,  color:'var(--yellow)', bg:'var(--yellow-bg)', pct: Math.min(100, pending.length * 20) },
+    { label:'Approved this month', val: approved.length, color:'var(--green)', bg:'var(--green-bg)', pct: 80 },
+    { label:'Total requests', val: allLeaves.length, color:'var(--primary)', bg:'var(--primary-light)', pct: 60 },
+    { label:'Avg days/request', val: allLeaves.length ? (allLeaves.reduce((a,l)=>a+(l.days||1),0)/allLeaves.length).toFixed(1) : '—', color:'var(--purple)', bg:'var(--purple-bg)', pct: 40 },
+  ].map(k => `<div class="lbc"><div class="lbc-type">${k.label}</div><div class="lbc-nums"><span class="lbc-n">${k.val}</span></div><div class="lbc-track"><div class="lbc-fill" style="width:${k.pct}%;background:${k.color}"></div></div></div>`).join('')
+
+  renderAdminLeave()
+}
+
+function adminLeaveTab(tab, el) {
+  adminLeaveFilter = tab
+  document.querySelectorAll('#adm-ltabs .ltab').forEach(t => t.classList.remove('active'))
+  el.classList.add('active')
+  renderAdminLeave()
+}
+
+function renderAdminLeave() {
+  const filtered = allLeaves.filter(l => {
+    const ms = adminLeaveFilter === 'all' || l.status === adminLeaveFilter
+    const mq = !adminSearchQuery || (l.employees?.name||'').toLowerCase().includes(adminSearchQuery)
+    return ms && mq
+  })
+  const tbody = document.getElementById('adm-leave-tbody')
+  tbody.innerHTML = filtered.map(r => `
+    <tr>
+      <td><div style="font-weight:600">${r.employees?.name||'—'}</div><div style="font-size:11px;color:var(--light)">${r.employees?.department||''}</div></td>
+      <td><span class="tag ${TYPE_TAG[r.type]||'t-blue'}">${r.type}</span></td>
+      <td style="font-size:12px;white-space:nowrap">${fmtDate(r.from_date)} – ${fmtDate(r.to_date)}</td>
+      <td style="font-weight:700;font-family:'JetBrains Mono';color:var(--primary)">${r.days}</td>
+      <td style="font-size:12px;color:var(--mid);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.reason||'—'}</td>
+      <td>${statusTag(r.status)}</td>
+      <td>${r.status==='pending' ? `<div style="display:flex;gap:4px">
+        <button class="btn btn-s btn-sm" onclick="approveLeave('${r.id}',true)">✓ Approve</button>
+        <button class="btn btn-d btn-sm" onclick="approveLeave('${r.id}',false)">✕</button>
+      </div>` : `<span style="font-size:11px;color:var(--light)">${r.note||'—'}</span>`}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--light);padding:28px">No records found</td></tr>'
+}
+
+async function approveLeave(id, approve) {
+  const { error } = await db
+    .from('leave_requests')
+    .update({ status: approve ? 'approved' : 'rejected', note: approve ? 'Approved by HR' : 'Rejected by HR' })
+    .eq('id', id)
+  if (error) { showToast('Error: ' + error.message, 'danger'); return }
+  showToast(approve ? '✅ Leave approved' : '❌ Leave rejected', approve ? 'success' : 'danger')
+  await loadAdminLeave()
+  await loadDashboard()
+}
+
+// ── Attendance ──
+async function loadAttendance() {
+  const today = new Date().toISOString().split('T')[0]
+  const { data: att } = await db.from('attendance').select('*, employees(name,department)').eq('date', today)
+  const { data: emps } = await db.from('employees').select('id,name,department')
+
+  const attMap = {}
+  ;(att || []).forEach(a => { attMap[a.employee_id] = a })
+
+  const present = (att||[]).filter(a => a.status==='present').length
+  const onLeave = (att||[]).filter(a => a.status==='leave').length
+  const absent  = (emps||[]).length - (att||[]).length
+  const rate    = emps?.length ? Math.round(present/emps.length*100) : 0
+
+  document.getElementById('att-present').textContent = present
+  document.getElementById('att-absent').textContent  = Math.max(0, absent)
+  document.getElementById('att-leave').textContent   = onLeave
+  document.getElementById('att-rate').textContent    = rate + '%'
+
+  const dc = deptColor
+  document.getElementById('att-tbody').innerHTML = (emps||[]).map(e => {
+    const a = attMap[e.id]
+    const d = dc(e.department)
+    const st = a ? a.status : 'absent'
+    const hrs = a?.check_in && a?.check_out
+      ? (() => { const diff = (new Date('2000-01-01T'+a.check_out) - new Date('2000-01-01T'+a.check_in))/3600000; return diff.toFixed(1)+'h' })()
+      : '—'
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="av" style="width:28px;height:28px;font-size:10px;background:${d.c}">${ini(e.name)}</div>${e.name}
+      </div></td>
+      <td><span class="tag" style="background:${d.bg};color:${d.c}">${e.department||'—'}</span></td>
+      <td style="font-family:'JetBrains Mono';font-size:12px">${a?.check_in||'—'}</td>
+      <td style="font-family:'JetBrains Mono';font-size:12px">${a?.check_out||'—'}</td>
+      <td style="font-weight:600;font-family:'JetBrains Mono'">${hrs}</td>
+      <td>${statusTag(st)}</td>
+    </tr>`
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--light);padding:24px">No attendance data for today</td></tr>'
+}
+
+// ── Payroll ──
+async function loadPayroll() {
+  const month = new Date().toLocaleDateString('en-IN', { month:'long', year:'numeric' })
+  document.getElementById('payroll-period').textContent = month
+  const { data } = await db.from('payroll').select('*, employees(name,department,emp_id)').order('created_at', { ascending:false })
+  const payroll = data || []
+
+  const totalGross = payroll.reduce((a,p) => a + (p.gross||0), 0)
+  const totalNet   = payroll.reduce((a,p) => a + (p.net||0), 0)
+  const avgSalary  = payroll.length ? Math.round(totalNet/payroll.length) : 0
+
+  document.getElementById('payroll-kpis').innerHTML = [
+    { label:'Total Payroll', val: fmtMoney(totalGross), icon:'💰', bg:'var(--green-bg)' },
+    { label:'Avg Net Salary', val: fmtMoney(avgSalary), icon:'📊', bg:'var(--primary-light)' },
+    { label:'Employees Paid', val: payroll.length, icon:'✅', bg:'var(--blue-bg)' },
+  ].map(k => `<div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:${k.bg}">${k.icon}</div></div><div class="kval" style="font-size:20px">${k.val}</div><div class="klbl">${k.label}</div></div>`).join('')
+
+  const dc = deptColor
+  document.getElementById('payroll-tbody').innerHTML = payroll.map(p => {
+    const d = dc(p.employees?.department)
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:9px">
+        <div class="av" style="width:30px;height:30px;font-size:10px;background:${d.c}">${ini(p.employees?.name)}</div>
+        <div><div style="font-weight:600">${p.employees?.name||'—'}</div><div style="font-size:10px;color:var(--light);font-family:'JetBrains Mono'">${p.employees?.emp_id||''}</div></div>
+      </div></td>
+      <td><span class="tag" style="background:${d.bg};color:${d.c}">${p.employees?.department||'—'}</span></td>
+      <td style="font-family:'JetBrains Mono';font-weight:600">${fmtMoney(p.gross)}</td>
+      <td style="font-family:'JetBrains Mono';color:var(--red)">${fmtMoney((p.pf||0)+(p.tds||0)+(p.esi||0)+(p.professional_tax||0))}</td>
+      <td style="font-family:'JetBrains Mono';font-weight:700;color:var(--green)">${fmtMoney(p.net)}</td>
+      <td><span class="tag t-green">Processed</span></td>
+    </tr>`
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--light);padding:24px">No payroll data. Add records in Supabase.</td></tr>'
+}
+
+function showAddEmpModal() { showToast('Add employee form coming soon!', 'info') }
+
+// ══════════════════════════════════════
+// EMPLOYEE PORTAL
+// ══════════════════════════════════════
+async function initEmployeePortal() {
+  showScreen('employee')
+  const emp  = currentEmployee
+  const name = emp?.name || currentUser.email
+  const ini2 = ini(name)
+  const dg   = greetingTime()
+
+  document.getElementById('emp-av').textContent      = ini2
+  document.getElementById('emp-sb-name').textContent  = name
+  document.getElementById('emp-sb-role').textContent  = emp?.role || '—'
+  document.getElementById('emp-tb-av').textContent    = ini2
+  document.getElementById('emp-greeting').textContent = `${dg}, ${name.split(' ')[0]} 👋`
+  document.getElementById('emp-date').textContent     = todayStr()
+
+  const dc = deptColor(emp?.department)
+  ;['emp-av','emp-tb-av'].forEach(id => {
+    document.getElementById(id).style.background = dc.c
+  })
+
+  await Promise.all([
+    loadEmpDashboard(),
+    loadEmpProfile(),
+    loadEmpLeave(),
+    loadEmpAttendance(),
+    loadEmpPayslip(),
+  ])
+}
+
+function empNav(view, el) {
+  document.querySelectorAll('#screen-employee .view').forEach(v => v.classList.remove('active'))
+  document.querySelectorAll('#screen-employee .nav-it').forEach(n => n.classList.remove('active'))
+  document.getElementById('ev-' + view).classList.add('active')
+  if (el) el.classList.add('active')
+  const lbls = { home:'My Dashboard', profile:'My Profile', leave:'Apply Leave', attendance:'My Attendance', payslip:'Payslips' }
+  document.getElementById('emp-bc').textContent = lbls[view] || view
+}
+
+// ── Employee Dashboard ──
+async function loadEmpDashboard() {
+  if (!currentEmployee) return
+  const empId = currentEmployee.id
+
+  const [{ data: leaves }, { data: att }, { data: payroll }] = await Promise.all([
+    db.from('leave_requests').select('*').eq('employee_id', empId).order('created_at', { ascending:false }),
+    db.from('attendance').select('*').eq('employee_id', empId),
+    db.from('payroll').select('*').eq('employee_id', empId).order('created_at', { ascending:false }).limit(1)
+  ])
+
+  const pending  = (leaves||[]).filter(l => l.status === 'pending')
+  const present  = (att||[]).filter(a => a.status === 'present').length
+  const approved = (leaves||[]).filter(l => l.status === 'approved').reduce((a,l) => a+(l.days||0), 0)
+  const leaveLeft = Math.max(0, 20 - approved)
+  const lastNet   = payroll?.[0]?.net
+
+  document.getElementById('emp-k-leave').textContent   = leaveLeft
+  document.getElementById('emp-k-present').textContent = present
+  document.getElementById('emp-k-pending').textContent = pending.length
+  document.getElementById('emp-k-net').textContent     = lastNet ? fmtMoney(lastNet) : '—'
+
+  const badge = document.getElementById('emp-pending-badge')
+  badge.textContent    = pending.length
+  badge.style.display  = pending.length ? '' : 'none'
+
+  // Recent leaves table
+  document.getElementById('emp-home-leaves').innerHTML = (leaves||[]).slice(0,4).map(l => `
+    <tr>
+      <td><span class="tag ${TYPE_TAG[l.type]||'t-blue'}">${l.type}</span></td>
+      <td style="font-size:11px">${fmtDate(l.from_date)} – ${fmtDate(l.to_date)}</td>
+      <td style="font-weight:700;color:var(--primary)">${l.days}d</td>
+      <td>${statusTag(l.status)}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--light);padding:16px">No leave requests yet</td></tr>'
+}
+
+// ── Employee Profile ──
+async function loadEmpProfile() {
+  const emp = currentEmployee
+  if (!emp) return
+  const dc = deptColor(emp.department)
+
+  document.getElementById('pp-av').textContent         = ini(emp.name)
+  document.getElementById('pp-av').style.background    = dc.c
+  document.getElementById('pp-name').textContent       = emp.name || '—'
+  document.getElementById('pp-role').textContent       = `${emp.role||'—'} · ${emp.department||'—'}`
+  document.getElementById('pp-loc').textContent        = `📍 ${emp.location||'—'}`
+  document.getElementById('pp-joined').textContent     = `📅 ${fmtDate(emp.joined_date)}`
+  document.getElementById('pp-id').textContent         = `🪪 ${emp.emp_id||'—'}`
+  document.getElementById('pp-details').innerHTML = [
+    { label:'Email',      val: emp.email   || '—' },
+    { label:'Phone',      val: emp.phone   || '—' },
+    { label:'Department', val: emp.department || '—' },
+    { label:'Status',     val: emp.status  || 'active' },
+  ].map(d => `<div style="background:var(--bg);border-radius:7px;padding:10px 12px;margin-bottom:8px">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--light);margin-bottom:2px">${d.label}</div>
+    <div style="font-size:13px;font-weight:600">${d.val}</div>
+  </div>`).join('')
+
+  // Leave balance
+  const { data: leaves } = await db.from('leave_requests').select('*').eq('employee_id', emp.id).eq('status','approved')
+  const used = (leaves||[]).reduce((a,l) => a+(l.days||0), 0)
+  const balances = [
+    { type:'Annual Leave', total:20, used: Math.min(used, 20), color:'var(--primary)' },
+    { type:'Sick Leave',   total:10, used:0,  color:'var(--green)'  },
+    { type:'Casual Leave', total:5,  used:0,  color:'var(--purple)' },
+    { type:'Comp Off',     total:3,  used:0,  color:'var(--yellow)' },
+  ]
+  const renderBal = (container) => {
+    container.innerHTML = balances.map(b => `
+      <div class="lbc"><div class="lbc-type">${b.type}</div>
+        <div class="lbc-nums"><span class="lbc-n">${b.total - b.used}</span><span class="lbc-t">/ ${b.total} days</span></div>
+        <div class="lbc-track"><div class="lbc-fill" style="width:${Math.round((b.total-b.used)/b.total*100)}%;background:${b.color}"></div></div>
+      </div>
+    `).join('')
+  }
+  renderBal(document.getElementById('pp-balance'))
+  renderBal(document.getElementById('emp-balance'))
+}
+
+// ── Employee Leave ──
+let empLeaveFilter = 'all', empLeaveData = []
+
+async function loadEmpLeave() {
+  if (!currentEmployee) return
+  const { data } = await db
+    .from('leave_requests')
+    .select('*')
+    .eq('employee_id', currentEmployee.id)
+    .order('created_at', { ascending:false })
+  empLeaveData = data || []
+  renderEmpLeave()
+}
+
+function empLeaveTab(tab, el) {
+  empLeaveFilter = tab
+  document.querySelectorAll('#emp-ltabs .ltab').forEach(t => t.classList.remove('active'))
+  el.classList.add('active')
+  renderEmpLeave()
+}
+
+function renderEmpLeave() {
+  const filtered = empLeaveData.filter(l => empLeaveFilter === 'all' || l.status === empLeaveFilter)
+  document.getElementById('emp-leave-tbody').innerHTML = filtered.map(l => `
+    <tr>
+      <td><span class="tag ${TYPE_TAG[l.type]||'t-blue'}">${l.type}</span></td>
+      <td style="font-size:12px;white-space:nowrap">${fmtDate(l.from_date)} – ${fmtDate(l.to_date)}</td>
+      <td style="font-weight:700;font-family:'JetBrains Mono';color:var(--primary)">${l.days}</td>
+      <td style="font-size:12px;color:var(--mid)">${l.reason||'—'}</td>
+      <td>${statusTag(l.status)}</td>
+      <td style="font-size:11px;color:var(--light)">${l.note || (l.status==='pending' ? 'Awaiting HR review' : '—')}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--light);padding:28px">No leave requests found</td></tr>'
+}
+
+async function submitLeave() {
+  if (!currentEmployee) { showToast('Profile not loaded', 'danger'); return }
+  const type   = document.getElementById('emp-type').value
+  const from   = document.getElementById('emp-from').value
+  const to     = document.getElementById('emp-to').value
+  const reason = document.getElementById('emp-reason').value.trim()
+
+  if (!from || !to) { showToast('⚠️ Please select dates', 'warn'); return }
+  if (new Date(to) < new Date(from)) { showToast('⚠️ End date must be after start date', 'warn'); return }
+
+  const btn = document.getElementById('apply-btn')
+  btn.disabled = true
+  btn.innerHTML = '<span class="spinner"></span> Submitting…'
+
+  const { error } = await db.from('leave_requests').insert({
+    employee_id: currentEmployee.id,
+    type, from_date: from, to_date: to,
+    days: daysBetween(from, to),
+    reason: reason || null,
+    status: 'pending'
+  })
+
+  btn.disabled = false
+  btn.innerHTML = 'Submit Request'
+
+  if (error) { showToast('Error: ' + error.message, 'danger'); return }
+
+  document.getElementById('emp-from').value   = ''
+  document.getElementById('emp-to').value     = ''
+  document.getElementById('emp-reason').value = ''
+
+  showToast('✅ Leave request submitted! Awaiting HR approval.', 'success')
+  await loadEmpLeave()
+  await loadEmpDashboard()
+}
+
+// ── Employee Attendance ──
+async function loadEmpAttendance() {
+  if (!currentEmployee) return
+  const { data } = await db
+    .from('attendance')
+    .select('*')
+    .eq('employee_id', currentEmployee.id)
+    .order('date', { ascending:false })
+    .limit(30)
+
+  const att      = data || []
+  const present  = att.filter(a => a.status === 'present').length
+  const absent   = att.filter(a => a.status === 'absent').length
+  const onLeave  = att.filter(a => a.status === 'leave').length
+  const rate     = att.length ? Math.round(present/att.length*100) : 0
+
+  document.getElementById('emp-att-kpis').innerHTML = [
+    { label:'Present', val:present, icon:'✅', bg:'var(--green-bg)' },
+    { label:'Absent',  val:absent,  icon:'❌', bg:'var(--red-bg)'   },
+    { label:'On Leave',val:onLeave, icon:'🏖️', bg:'var(--yellow-bg)'},
+    { label:'Rate',    val:rate+'%',icon:'📊', bg:'var(--blue-bg)'  },
+  ].map(k => `<div class="kcard"><div class="kcard-hd"><div class="kicon" style="background:${k.bg}">${k.icon}</div></div><div class="kval">${k.val}</div><div class="klbl">${k.label}</div></div>`).join('')
+
+  document.getElementById('emp-att-tbody').innerHTML = att.map(a => {
+    const hrs = a.check_in && a.check_out
+      ? ((new Date('2000-01-01T'+a.check_out) - new Date('2000-01-01T'+a.check_in))/3600000).toFixed(1)+'h'
+      : '—'
+    return `<tr>
+      <td>${fmtDate(a.date)}</td>
+      <td style="font-family:'JetBrains Mono';font-size:12px">${a.check_in||'—'}</td>
+      <td style="font-family:'JetBrains Mono';font-size:12px">${a.check_out||'—'}</td>
+      <td style="font-weight:600;font-family:'JetBrains Mono'">${hrs}</td>
+      <td>${statusTag(a.status)}</td>
+    </tr>`
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--light);padding:24px">No attendance records yet</td></tr>'
+}
+
+// ── Employee Payslip ──
+async function loadEmpPayslip() {
+  if (!currentEmployee) return
+  const { data } = await db
+    .from('payroll')
+    .select('*')
+    .eq('employee_id', currentEmployee.id)
+    .order('created_at', { ascending:false })
+
+  const slips = data || []
+  const latest = slips[0]
+
+  if (!latest) {
+    document.getElementById('payslip-latest').innerHTML = '<div class="empty"><div class="empty-icon">💵</div><div class="empty-title">No payslips yet</div><p style="font-size:12px">Your payslips will appear here once HR processes payroll</p></div>'
+    return
+  }
+
+  const deductions = (latest.pf||0) + (latest.tds||0) + (latest.esi||0) + (latest.professional_tax||0)
+  document.getElementById('payslip-latest').innerHTML = `
+    <div class="payslip-card">
+      <div class="ps-month">${latest.month || 'Current Month'}</div>
+      <div class="ps-amount">${fmtMoney(latest.net)}</div>
+      <div class="ps-sub">Net take-home after all deductions</div>
+      <div class="ps-chips">
+        <span class="ps-chip">Gross ${fmtMoney(latest.gross)}</span>
+        <span class="ps-chip">Deductions ${fmtMoney(deductions)}</span>
+        <span class="ps-chip">PF ${fmtMoney(latest.pf)}</span>
+        <span class="ps-chip">TDS ${fmtMoney(latest.tds)}</span>
+      </div>
+    </div>`
+
+  document.getElementById('payslip-breakdown').innerHTML = `
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Earnings</div></div>
+      <table class="dt"><thead><tr><th>Component</th><th>Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Basic Salary</td><td style="font-family:'JetBrains Mono'">${fmtMoney(latest.basic)}</td></tr>
+        <tr><td>HRA</td><td style="font-family:'JetBrains Mono'">${fmtMoney(latest.hra)}</td></tr>
+        <tr><td>Allowances</td><td style="font-family:'JetBrains Mono'">${fmtMoney(latest.allowances)}</td></tr>
+        <tr><td style="font-weight:700;color:var(--green)">Gross Total</td><td style="font-weight:700;font-family:'JetBrains Mono';color:var(--green)">${fmtMoney(latest.gross)}</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Deductions</div></div>
+      <table class="dt"><thead><tr><th>Component</th><th>Amount</th></tr></thead>
+      <tbody>
+        <tr><td>PF (Employee)</td><td style="font-family:'JetBrains Mono'">${fmtMoney(latest.pf)}</td></tr>
+        <tr><td>Professional Tax</td><td style="font-family:'JetBrains Mono'">${fmtMoney(latest.professional_tax)}</td></tr>
+        <tr><td>Income Tax (TDS)</td><td style="font-family:'JetBrains Mono'">${fmtMoney(latest.tds)}</td></tr>
+        <tr><td>ESI</td><td style="font-family:'JetBrains Mono'">${fmtMoney(latest.esi)}</td></tr>
+        <tr><td style="font-weight:700;color:var(--red)">Total Deductions</td><td style="font-weight:700;font-family:'JetBrains Mono';color:var(--red)">${fmtMoney(deductions)}</td></tr>
+        <tr><td style="font-weight:700;color:var(--primary)">Net Pay</td><td style="font-weight:800;font-family:'JetBrains Mono';color:var(--primary);font-size:15px">${fmtMoney(latest.net)}</td></tr>
+      </tbody></table>
+    </div>`
+
+  document.getElementById('payslip-history').innerHTML = slips.map(s => `
+    <tr>
+      <td>${s.month||'—'}</td>
+      <td style="font-family:'JetBrains Mono'">${fmtMoney(s.gross)}</td>
+      <td style="font-weight:700;font-family:'JetBrains Mono';color:var(--green)">${fmtMoney(s.net)}</td>
+      <td><span class="tag t-green">Paid</span></td>
+      <td><button class="btn btn-g btn-sm" onclick="showToast('Download coming soon','info')">⬇ Download</button></td>
+    </tr>
+  `).join('')
+}
+
+// ── Check existing session on page load ──
+async function checkSession() {
+  if (!initSupabase()) return
+  const { data: { session } } = await db.auth.getSession()
+  if (!session) return
+
+  currentUser = session.user
+  showLoading('Restoring your session…')
+  const { data: emp } = await db.from('employees').select('*').eq('user_id', currentUser.id).single()
+  currentEmployee = emp
+  const role = currentUser.user_metadata?.role
+  if (role === 'hr') await initAdminPortal()
+  else await initEmployeePortal()
+  hideLoading()
+}
+
+checkSession()
+</script>
+</body>
+</html>
